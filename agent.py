@@ -83,10 +83,9 @@ TOOLS_FUNCTIONS = {
     "get_history": get_history,
 }
 
-def run_agent(question: str) -> str:
-    """Kysyy Claudelta ja ajaa tarvittavat työkalut, kunnes vastaus on valmis."""
-    messages = [{"role": "user", "content": question }]
-
+def run_agent(messages: list) -> str:
+    """Ajaa agentin keskusteluhistorian läpi ja palauttaa vastauksen. Jos agentti tarvitsee työkaluja, ne ajetaan ja tulokset lisätään keskusteluun."""
+    
     while True:
         response = client.messages.create(
             model=MODEL,
@@ -116,7 +115,20 @@ def run_agent(question: str) -> str:
         messages.append({"role": "user", "content": tool_results})
         
 if __name__ == "__main__":
-    answer = run_agent("Mikä on osakkeen EIOLE123 hinta?")
-    print("\nVastaus:\n", answer)
+    messages = []
+    print("Osakeagentti valmis, Kirjoita 'quit' lopettaaksesi.")
+
+    while True:
+        question = input("\nSinä: ").strip()
+        if question.lower() in ("quit", "exit"):
+            print("Lopetetaan.")
+            break
+        if not question: 
+            continue
+
+        messages.append({"role": "user", "content": question})
+        answer = run_agent(messages)
+        print("\nAgenti:", answer)
+    
 
     
